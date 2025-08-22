@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Автоэлектрик Профи</title>
+    <style>
+        :root {
+            /* Dark theme palette */
+            --primary-color: #ffc107; /* Golden primary accent */
+            --secondary-color: #888888; /* Muted secondary text */
+            --accent-color: #17a2b8; /* Teal accent (unused for now) */
+            --background-color: #1a1a1a; /* Deep dark background */
+            --text-color: #e0e0e0; /* Light text for contrast */
+            --card-background: #2d2d2d; /* Dark cards */
+            --border-radius: 12px;
+            --shadow: 0 6px 20px rgba(0, 0, 0, 0.4); /* Deeper shadow for dark mode */
+            --transition-speed: 0.3s;
+            --hover-shadow: 0 10px 30px rgba(0, 0, 0, 0.6); /* Enhanced hover shadow */
+            --input-border-color: #444444; /* Dark input borders */
+            --input-focus-color: #ffca2c; /* Soft golden focus ring */
+            --button-hover-bg: #e0b000; /* Darker gold on hover */
+            --icon-color: #ffc107; /* Golden icons */
+            --icon-hover-color: #dba506; /* Slightly darker gold for hover */
+            --booked-day-color: #3d3d3d; /* Darker booked day background */
+            --booked-day-text-color: #aaaaaa; /* Lighter text for booked days */
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+            overflow-x: hidden;
+            /* Dark gradient background for subtle variation */
+            background-image: linear-gradient(to bottom right, #232323, #1a1a1a);
+        }
+
+        .app-container {
+            width: min(95vw, 1200px); /* Slightly wider for larger screens */
+            max-height: 95vh; /* Allow more height */
+            overflow-y: auto;
+            background-color: var(--card-background);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: clamp(1.5rem, 5vw, 3rem); /* Increased padding */
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            gap: clamp(1.5rem, 3vw, 2rem); /* Increased gap */
+            position: relative;
+            transition: transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+        }
+
+        .app-container:hover {
+            box-shadow: var(--hover-shadow);
+        }
+
+        h1, h2, h3 {
+            color: var(--primary-color);
+            text-align: center;
+            margin-bottom: clamp(0.75rem, 2vw, 1.5rem); /* Adjusted margin */
+            text-shadow: 0 2px 5px rgba(0, 123, 255, 0.1); /* Subtle text shadow */
+        }
+
+        h1 {
+            font-size: clamp(2.5rem, 6vw, 4rem); /* Larger title */
+            animation: fadeInDown 1.2s ease-out forwards;
+        }
+
+        h2 {
+            font-size: clamp(1.8rem, 4.5vw, 2.75rem); /* Larger section titles */
+            animation: fadeInUp 1s ease-out forwards;
+        }
+
+        .section {
+            background-color: var(--card-background); /* Dark cards */
+            padding: clamp(1.2rem, 4vw, 2.5rem); /* More padding */
+            border-radius: var(--border-radius);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08); /* Lighter shadow for sections */
+            transition: transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.8s forwards;
+        }
+
+        .section:hover {
+            transform: translateY(-8px); /* More pronounced hover effect */
+            box-shadow: var(--hover-shadow);
+        }
+
+        .service-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); /* Adjusted min width */
+            gap: clamp(1.2rem, 2.5vw, 1.8rem); /* Increased gap */
+        }
+
+        .service-item {
+            background-color: var(--card-background);
+            padding: clamp(1.2rem, 3vw, 2rem); /* More padding */
+            border-radius: var(--border-radius);
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07); /* Softer shadow */
+            text-align: center;
+            transition: transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer; /* Make service items clickable */
+        }
+
+        .service-item:hover {
+            transform: translateY(-5px); /* Subtle lift */
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1); /* Deeper shadow on hover */
+        }
+
+        .service-item span {
+            font-size: clamp(2.5rem, 5vw, 3.5rem); /* Larger emojis */
+            display: block;
+            margin-bottom: 0.75rem; /* Adjusted margin */
+            color: var(--icon-color);
+            transition: transform var(--transition-speed) ease;
+        }
+
+        .service-item:hover span {
+            transform: scale(1.1); /* Scale emoji on hover */
+        }
+
+        .service-item p {
+            font-size: clamp(1rem, 2.2vw, 1.2rem); /* Larger text */
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        .cta-button {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: clamp(1rem, 2.5vw, 1.5rem) clamp(1.8rem, 4vw, 3rem); /* Larger button */
+            border: none;
+            border-radius: 10px; /* More rounded corners */
+            font-size: clamp(1.1rem, 2.8vw, 1.4rem); /* Larger font */
+            text-decoration: none;
+            cursor: pointer;
+            transition: background-color var(--transition-speed) ease, transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+            text-align: center;
+            margin-top: clamp(0.75rem, 2vw, 1.25rem); /* Adjusted margin */
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3); /* Enhanced button shadow */
+            font-weight: bold;
+        }
+
+        .cta-button:hover {
+            background-color: var(--button-hover-bg);
+            transform: translateY(-3px); /* More pronounced hover */
+            box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4); /* Stronger hover shadow */
+        }
+
+        .cta-button:active {
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3); /* Reset shadow on active */
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: clamp(1.2rem, 4vw, 2.5rem); /* Wider gap */
+            margin-top: clamp(1.2rem, 3vw, 2rem); /* Adjusted margin */
+        }
+
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: clamp(50px, 10vw, 70px); /* Larger icons */
+            height: clamp(50px, 10vw, 70px);
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            font-size: clamp(1.8rem, 4vw, 2.8rem); /* Larger emoji font */
+            text-decoration: none;
+            transition: background-color var(--transition-speed) ease, transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+        }
+
+        .social-links a:hover {
+            background-color: var(--icon-hover-color);
+            transform: scale(1.15); /* More pronounced scale */
+            box-shadow: 0 8px 25px rgba(0, 123, 255, 0.4); /* Stronger hover shadow */
+        }
+
+        .social-links a:active {
+            transform: scale(1);
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+        }
+
+        /* Admin Panel Styles */
+        .admin-nav {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .admin-nav-btn {
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background-color: var(--secondary-color);
+            color: white;
+            font-size: 0.95rem;
+            transition: background-color var(--transition-speed) ease, transform var(--transition-speed) ease;
+        }
+
+        .admin-nav-btn.active {
+            background-color: var(--primary-color);
+        }
+
+        .admin-nav-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .admin-section {
+            margin-top: 1rem;
+        }
+
+        /* Service editor item layout */
+        .service-editor-item {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 0.5rem;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .service-editor-item input[type="text"] {
+            padding: 0.6rem;
+            border: 1px solid var(--input-border-color);
+            border-radius: 8px;
+            background-color: var(--card-background);
+            color: var(--text-color);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .delete-service-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0.4rem 0.6rem;
+            cursor: pointer;
+            transition: background-color var(--transition-speed) ease;
+        }
+
+        .delete-service-btn:hover {
+            background-color: var(--button-hover-bg);
+        }
+
+        /* Form Styling */
+        .appointment-form {
+            display: flex;
+            flex-direction: column;
+            gap: clamp(1rem, 2.5vw, 1.5rem); /* Increased gap */
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem; /* Slightly more gap */
+        }
+
+        label {
+            font-weight: bold;
+            font-size: clamp(1rem, 2.2vw, 1.2rem); /* Larger labels */
+            color: var(--text-color);
+        }
+
+        input[type="text"],
+        input[type="tel"],
+        input[type="datetime-local"],
+        textarea,
+        select { /* Added select styling */
+            padding: clamp(0.9rem, 2.5vw, 1.2rem); /* More padding */
+            border: 1px solid var(--input-border-color);
+            border-radius: 10px; /* More rounded corners */
+            font-size: clamp(1rem, 2.2vw, 1.2rem); /* Larger font */
+            transition: border-color var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+            box-sizing: border-box; /* Ensure padding doesn't affect width */
+            background-color: #1f1f1f; /* Dark inputs for dark theme */
+            color: var(--text-color); /* Light text */
+        }
+
+        input[type="text"]:focus,
+        input[type="tel"]:focus,
+        input[type="datetime-local"]:focus,
+        textarea:focus,
+        select:focus {
+            border-color: var(--input-focus-color);
+            box-shadow: 0 0 0 4px rgba(128, 189, 255, 0.3); /* Softer focus shadow */
+            outline: none;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 120px; /* Taller textarea */
+        }
+
+        /* Style disabled options in selects (e.g., unavailable time slots) */
+        select option[disabled] {
+            color: var(--booked-day-text-color);
+            background-color: var(--booked-day-color);
+        }
+
+        /* Admin panel styling */
+        #adminPanel {
+            display: none; /* Hidden by default */
+            flex-direction: column;
+            gap: 1rem;
+        }
+        #adminPanel.visible {
+            display: flex;
+        }
+        #adminPanel h2 {
+            margin-top: 0;
+        }
+        #adminPanel table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        #adminPanel th, #adminPanel td {
+            padding: 0.5rem;
+            border: 1px solid var(--input-border-color);
+            text-align: left;
+        }
+        #adminPanel th {
+            background-color: #444;
+            color: var(--text-color);
+        }
+        #adminPanel td {
+            background-color: #2a2a2a;
+            color: var(--text-color);
+        }
+        #adminPanel button.delete-btn {
+            background-color: #aa2d2d;
+            color: white;
+            border: none;
+            padding: 0.3rem 0.6rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background-color var(--transition-speed) ease;
+        }
+        #adminPanel button.delete-btn:hover {
+            background-color: #c03939;
+        }
+        /* Button to open admin panel */
+        .admin-toggle-btn {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 0.8rem 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color var(--transition-speed) ease, transform var(--transition-speed) ease;
+            text-align: center;
+        }
+        .admin-toggle-btn:hover {
+            background-color: var(--button-hover-bg);
+            transform: translateY(-3px);
+        }
+
+        /* Calendar Styling */
+        .calendar-container {
+            text-align: center;
+        }
+
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: clamp(0.75rem, 2vw, 1.5rem); /* Adjusted margin */
+        }
+
+        .calendar-header button {
+            background: none;
+            border: none;
+            font-size: clamp(1.8rem, 4vw, 2.8rem); /* Larger arrows */
+            cursor: pointer;
+            color: var(--primary-color);
+            transition: transform var(--transition-speed) ease, color var(--transition-speed) ease;
+            padding: 0.5rem; /* Add padding for easier click */
+        }
+
+        .calendar-header button:hover {
+            transform: scale(1.2); /* More pronounced hover */
+            color: var(--button-hover-bg);
+        }
+
+        .calendar-header h3 {
+            margin: 0;
+            font-size: clamp(1.4rem, 3.5vw, 2rem); /* Larger month/year display */
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px; /* Slightly larger gap */
+            margin-top: clamp(0.75rem, 2vw, 1.5rem); /* Adjusted margin */
+        }
+
+        .calendar-day, .calendar-header-day {
+            padding: clamp(0.6rem, 2vw, 1rem); /* More padding */
+            text-align: center;
+            font-size: clamp(0.9rem, 2.2vw, 1.1rem); /* Larger font */
+            font-weight: bold;
+            background-color: #3a3a3a; /* Dark header days */
+            border-radius: 8px; /* More rounded corners */
+            transition: background-color var(--transition-speed) ease, transform var(--transition-speed) ease, box-shadow var(--transition-speed) ease;
+        }
+
+        .calendar-day {
+            background-color: var(--card-background);
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); /* Subtle shadow for days */
+        }
+
+        .calendar-day:hover {
+            background-color: var(--primary-color);
+            color: white;
+            transform: translateY(-4px); /* More pronounced hover */
+            box-shadow: 0 6px 15px rgba(0, 123, 255, 0.2); /* Hover shadow for days */
+        }
+
+        .calendar-day.booked {
+            background-color: var(--booked-day-color); /* Use defined color */
+            color: var(--booked-day-text-color); /* Use defined text color */
+            /* Booked days remain clickable to allow booking additional time slots */
+            opacity: 0.8; /* Slightly faded booked days */
+        }
+
+        .calendar-day.booked:hover {
+            background-color: var(--booked-day-color); /* Keep booked color on hover */
+            transform: translateY(-4px); /* Same hover lift */
+            box-shadow: 0 6px 15px rgba(0, 123, 255, 0.2); /* Hover shadow */
+            color: var(--booked-day-text-color);
+        }
+
+        .calendar-day.selected {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: bold;
+            transform: translateY(-4px); /* Consistent hover effect */
+            box-shadow: 0 6px 15px rgba(0, 123, 255, 0.2);
+        }
+
+        .availability-message {
+            margin-top: clamp(0.75rem, 2vw, 1.5rem); /* Adjusted margin */
+            font-size: clamp(1rem, 2.2vw, 1.2rem); /* Larger text */
+            color: var(--secondary-color);
+            font-style: italic;
+        }
+
+        .booked-times-display {
+            margin-top: 1rem;
+            font-size: clamp(0.9rem, 2vw, 1.1rem);
+            color: var(--secondary-color);
+            text-align: left;
+            padding-left: 10px;
+        }
+
+        .booked-times-display strong {
+            color: var(--primary-color);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-50px); /* More pronounced start */
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px); /* More pronounced start */
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.08); /* More pronounced pulse */
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .animated-icon {
+            animation: pulse 2.5s infinite; /* Slower, more noticeable pulse */
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .app-container {
+                width: 95vw;
+                padding: 1.5rem; /* Adjusted padding */
+            }
+            h1 {
+                font-size: clamp(2rem, 7vw, 3rem); /* Larger on smaller screens */
+            }
+            h2 {
+                font-size: clamp(1.5rem, 6vw, 2.25rem); /* Larger on smaller screens */
+            }
+            .service-list {
+                grid-template-columns: 1fr;
+            }
+            .calendar-grid {
+                grid-template-columns: repeat(7, minmax(25px, 1fr)); /* Smaller cells */
+            }
+            .calendar-day, .calendar-header-day {
+                padding: 0.5rem; /* Adjusted padding */
+                font-size: 0.8rem; /* Smaller font */
+            }
+            .cta-button {
+                padding: 0.8rem 1.5rem; /* Adjusted button padding */
+                font-size: 1rem; /* Adjusted font size */
+            }
+            .social-links a {
+                width: clamp(45px, 10vw, 60px);
+                height: clamp(45px, 10vw, 60px);
+                font-size: clamp(1.5rem, 4vw, 2.2rem);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <!-- Site title and tagline have explicit IDs so they can be updated via the admin panel -->
+            <h1 id="siteTitle">⚡ Автоэлектрик Профи ⚡</h1>
+            <p id="siteTagline" style="text-align: center; font-size: clamp(1rem, 2.5vw, 1.25rem);">Профессиональный ремонт и диагностика электрооборудования вашего автомобиля.</p>
+        </header>
+
+        <section class="section">
+            <h2>Наши Услуги</h2>
+            <div class="service-list">
+                <div class="service-item" data-service="diagnostics">
+                    <span>🔧</span>
+                    <p>Диагностика электроники</p>
+                </div>
+                <div class="service-item" data-service="starter-generator">
+                    <span>🔋</span>
+                    <p>Ремонт стартеров и генераторов</p>
+                </div>
+                <div class="service-item" data-service="alarm">
+                    <span>🔔</span>
+                    <p>Установка сигнализаций и аудиосистем</p>
+                </div>
+                <div class="service-item" data-service="wiring">
+                    <span>🔌</span>
+                    <p>Ремонт проводки</p>
+                </div>
+                <div class="service-item" data-service="lighting">
+                    <span>💡</span>
+                    <p>Ремонт освещения</p>
+                </div>
+                <div class="service-item" data-service="other">
+                    <span>🛠️</span>
+                    <p>И многое другое!</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Онлайн Запись</h2>
+            <form id="appointmentForm" class="appointment-form">
+                <div class="form-group">
+                    <label for="name">Ваше имя:</label>
+                    <input type="text" id="name" name="name" required placeholder="Иван Иванов">
+                </div>
+                <div class="form-group">
+                    <label for="phone">Телефон:</label>
+                    <input type="tel" id="phone" name="phone" required placeholder="+7 (XXX) XXX-XX-XX">
+                </div>
+                <div class="form-group">
+                    <label for="service">Выберите услугу:</label>
+                    <select id="service" name="service" required>
+                        <option value="">-- Выберите --</option>
+                        <option value="diagnostics">Диагностика электроники</option>
+                        <option value="starter-generator">Ремонт стартеров и генераторов</option>
+                        <option value="wiring">Ремонт проводки</option>
+                        <option value="lighting">Ремонт освещения</option>
+                        <option value="alarm">Установка сигнализации</option>
+                        <option value="audio">Установка аудиосистемы</option>
+                        <option value="other">Другое</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="datetime">Желаемая дата и время:</label>
+                    <input type="datetime-local" id="datetime" name="datetime" required readonly>
+                    <p class="availability-message">Выберите дату в календаре ниже, чтобы установить время.</p>
+                </div>
+                <!-- Time slot select shown after a date is picked -->
+                <div class="form-group" id="timeSlotGroup" style="display: none;">
+                    <label for="timeSlot">Выберите время:</label>
+                    <select id="timeSlot" name="timeSlot" disabled>
+                        <option value="">-- Выберите время --</option>
+                    </select>
+                    <p class="availability-message" id="noTimeMessage" style="display:none;">Нет свободного времени на выбранную дату.</p>
+                </div>
+                <div class="form-group">
+                    <label for="message">Ваши пожелания:</label>
+                    <textarea id="message" name="message" placeholder="Опишите проблему или ваши пожелания..."></textarea>
+                </div>
+                <button type="submit" class="cta-button">Записаться на сервис 📅</button>
+            </form>
+            <p id="formMessage" style="text-align: center; margin-top: 1rem; color: green; font-weight: bold;"></p>
+        </section>
+
+        <section class="section calendar-container">
+            <h2>Календарь Занятости</h2>
+            <div class="calendar-header">
+                <button id="prevMonth" aria-label="Предыдущий месяц">❮</button>
+                <h3 id="currentMonthYear"></h3>
+                <button id="nextMonth" aria-label="Следующий месяц">❯</button>
+            </div>
+            <div class="calendar-grid">
+                <div class="calendar-header-day">Пн</div>
+                <div class="calendar-header-day">Вт</div>
+                <div class="calendar-header-day">Ср</div>
+                <div class="calendar-header-day">Чт</div>
+                <div class="calendar-header-day">Пт</div>
+                <div class="calendar-header-day">Сб</div>
+                <div class="calendar-header-day">Вс</div>
+            </div>
+            <div id="calendarBody" class="calendar-grid">
+                <!-- Calendar days will be generated by JavaScript -->
+            </div>
+            <div id="bookedTimesDisplay" class="booked-times-display"></div>
+            <p class="availability-message">Выберите дату для записи. Занятые дни отмечены 🧡.</p>
+        </section>
+
+        <section class="section">
+            <h2>Свяжитесь с нами</h2>
+            <p style="text-align: center; font-size: clamp(1rem, 2.5vw, 1.25rem);">Мы всегда на связи!</p>
+            <div class="social-links">
+                <a href="https://wa.me/79999999999" target="_blank" aria-label="WhatsApp" title="WhatsApp">
+                    <span class="animated-icon">📱</span>
+                </a>
+                <a href="https://t.me/your_telegram_username" target="_blank" aria-label="Telegram" title="Telegram">
+                    <span class="animated-icon">✈️</span>
+                </a>
+            </div>
+
+            <!-- Button to toggle admin panel -->
+            <p style="text-align: center; margin-top: 1.5rem;">
+                <button type="button" id="adminToggleBtn" class="admin-toggle-btn">Админ панель</button>
+            </p>
+        </section>
+
+        <!-- Admin panel section -->
+        <section id="adminPanel" class="section">
+            <h2>Админ Панель</h2>
+            <!-- Navigation inside admin panel to switch between viewing appointments and editing site -->
+            <div id="adminNav" class="admin-nav">
+                <button type="button" id="viewAppointmentsBtn" class="admin-nav-btn active">Заявки</button>
+                <button type="button" id="editSiteBtn" class="admin-nav-btn">Редактировать сайт</button>
+            </div>
+            <!-- Section for viewing appointments -->
+            <div id="appointmentsSection" class="admin-section">
+                <p style="font-size: 0.95rem; color: var(--secondary-color);">Здесь вы можете просматривать заявки и удалять их.</p>
+                <div id="appointmentsList">
+                    <!-- Appointments will be rendered here -->
+                </div>
+            </div>
+            <!-- Section for editing site content (hidden by default) -->
+            <div id="editSiteSection" class="admin-section" style="display: none;">
+                <p style="font-size: 0.95rem; color: var(--secondary-color);">Настройте отображение сайта.</p>
+                <form id="siteSettingsForm">
+                    <div class="form-group">
+                        <label for="editTitle">Название сайта:</label>
+                        <input type="text" id="editTitle" name="editTitle" placeholder="Введите название сайта">
+                    </div>
+                    <div class="form-group">
+                        <label for="editTagline">Подзаголовок:</label>
+                        <input type="text" id="editTagline" name="editTagline" placeholder="Введите подзаголовок">
+                    </div>
+                    <h3 style="margin-top:1rem;">Услуги</h3>
+                    <div id="servicesEditor">
+                        <!-- Service editor items will be injected here -->
+                    </div>
+                    <button type="button" id="addServiceBtn" class="cta-button" style="margin-top:0.5rem;">Добавить услугу</button>
+                    <h3 style="margin-top:1rem;">Контакты</h3>
+                    <div class="form-group">
+                        <label for="editWhatsApp">Ссылка WhatsApp:</label>
+                        <input type="text" id="editWhatsApp" name="editWhatsApp" placeholder="https://wa.me/79999999999">
+                    </div>
+                    <div class="form-group">
+                        <label for="editTelegram">Ссылка Telegram:</label>
+                        <input type="text" id="editTelegram" name="editTelegram" placeholder="https://t.me/your_telegram_username">
+                    </div>
+                    <button type="submit" class="cta-button" style="margin-top:1rem;">Сохранить изменения</button>
+                </form>
+            </div>
+        </section>
+
+        <footer>
+            <p style="text-align: center; margin-top: 2rem; font-size: 0.9rem; color: var(--secondary-color);">© 2023 Автоэлектрик Профи. Все права защищены.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Prevent double-click zoom
+        document.body.addEventListener('dblclick', function(event) {
+            event.preventDefault();
+        });
+
+        // --- Calendar Logic ---
+        const APP_STORAGE_KEY = 'auto_electrician_appointments';
+        let currentMonth = new Date().getMonth();
+        let currentYear = new Date().getFullYear();
+        let appointments = [];
+
+        const monthNames = ["Январь", "Февраль", "Март", "Апрель", "Май", "Июнь",
+                            "Июль", "Август", "Сентябрь", "Октябрь", "Ноябрь", "Декабрь"];
+
+        const calendarBody = document.getElementById('calendarBody');
+        const currentMonthYearDisplay = document.getElementById('currentMonthYear');
+        const prevMonthButton = document.getElementById('prevMonth');
+        const nextMonthButton = document.getElementById('nextMonth');
+        const appointmentForm = document.getElementById('appointmentForm');
+        const formMessage = document.getElementById('formMessage');
+        const datetimeInput = document.getElementById('datetime');
+        const bookedTimesDisplay = document.getElementById('bookedTimesDisplay');
+        const serviceItems = document.querySelectorAll('.service-item');
+        const serviceSelect = document.getElementById('service');
+
+        // --- Site Settings ---
+        const SITE_SETTINGS_STORAGE_KEY = 'auto_electrician_site_settings';
+        /**
+         * Holds editable site settings such as title, tagline, services and social links. These settings
+         * are persisted to localStorage so that adjustments via the admin panel survive reloads.
+         */
+        let siteSettings;
+
+        /**
+         * Default settings for the site used when no saved settings are present.
+         */
+        const defaultSettings = {
+            title: '⚡ Автоэлектрик Профи ⚡',
+            tagline: 'Профессиональный ремонт и диагностика электрооборудования вашего автомобиля.',
+            services: [
+                { key: 'diagnostics', name: 'Диагностика электроники', icon: '🔧' },
+                { key: 'starter-generator', name: 'Ремонт стартеров и генераторов', icon: '🔋' },
+                { key: 'alarm', name: 'Установка сигнализации', icon: '🔔' },
+                { key: 'audio', name: 'Установка аудиосистем', icon: '🎵' },
+                { key: 'wiring', name: 'Ремонт проводки', icon: '🔌' },
+                { key: 'lighting', name: 'Ремонт освещения', icon: '💡' },
+                { key: 'other', name: 'Другое', icon: '🛠️' }
+            ],
+            whatsapp: 'https://wa.me/79999999999',
+            telegram: 'https://t.me/your_telegram_username'
+        };
+
+        /**
+         * Load site settings from localStorage if present, otherwise use defaults. Then apply settings to DOM.
+         */
+        function loadSiteSettings() {
+            try {
+                const stored = localStorage.getItem(SITE_SETTINGS_STORAGE_KEY);
+                if (stored) {
+                    siteSettings = JSON.parse(stored);
+                } else {
+                    siteSettings = JSON.parse(JSON.stringify(defaultSettings));
+                }
+            } catch (e) {
+                console.error('Failed to load site settings', e);
+                siteSettings = JSON.parse(JSON.stringify(defaultSettings));
+            }
+            applySiteSettings();
+        }
+
+        /**
+         * Persist current site settings to localStorage.
+         */
+        function persistSiteSettings() {
+            localStorage.setItem(SITE_SETTINGS_STORAGE_KEY, JSON.stringify(siteSettings));
+        }
+
+        /**
+         * Apply site settings to the DOM. Updates title, tagline, service list, select options and social links.
+         */
+        function applySiteSettings() {
+            // Update title and tagline
+            document.getElementById('siteTitle').textContent = siteSettings.title || defaultSettings.title;
+            document.getElementById('siteTagline').textContent = siteSettings.tagline || defaultSettings.tagline;
+
+            // Render service list and select options
+            renderServices();
+
+            // Update social links
+            const socialLinks = document.querySelectorAll('.social-links a');
+            socialLinks.forEach(link => {
+                if (link.getAttribute('aria-label') === 'WhatsApp') {
+                    link.href = siteSettings.whatsapp || defaultSettings.whatsapp;
+                }
+                if (link.getAttribute('aria-label') === 'Telegram') {
+                    link.href = siteSettings.telegram || defaultSettings.telegram;
+                }
+            });
+        }
+
+        /**
+         * Re-render the services section based on current siteSettings.services. This clears the existing
+         * service list and builds it again. Also updates the select dropdown of services in the booking form.
+         */
+        function renderServices() {
+            const serviceListContainer = document.querySelector('.service-list');
+            // Clear current service items
+            serviceListContainer.innerHTML = '';
+            // Clear service select options
+            serviceSelect.innerHTML = '<option value="">-- Выберите --</option>';
+            // For each service definition, create DOM elements
+            siteSettings.services.forEach(svc => {
+                // Create service item card
+                const card = document.createElement('div');
+                card.classList.add('service-item');
+                card.setAttribute('data-service', svc.key);
+                // Icon span
+                const iconSpan = document.createElement('span');
+                iconSpan.textContent = svc.icon;
+                card.appendChild(iconSpan);
+                // Description paragraph
+                const nameP = document.createElement('p');
+                nameP.textContent = svc.name;
+                card.appendChild(nameP);
+                // Click listener to pre-fill select
+                card.addEventListener('click', () => {
+                    serviceSelect.value = svc.key;
+                    // Scroll to form
+                    appointmentForm.scrollIntoView({ behavior: 'smooth' });
+                });
+                serviceListContainer.appendChild(card);
+                // Add option to select
+                const opt = document.createElement('option');
+                opt.value = svc.key;
+                opt.textContent = svc.name;
+                serviceSelect.appendChild(opt);
+            });
+        }
+
+        /**
+         * Build the editor fields inside the admin panel to edit site services. Called each time
+         * we enter the edit section.
+         */
+        function renderEditSiteSection() {
+            // Fill in title/tagline/social fields
+            document.getElementById('editTitle').value = siteSettings.title || '';
+            document.getElementById('editTagline').value = siteSettings.tagline || '';
+            document.getElementById('editWhatsApp').value = siteSettings.whatsapp || '';
+            document.getElementById('editTelegram').value = siteSettings.telegram || '';
+
+            // Build service editor items
+            const editorContainer = document.getElementById('servicesEditor');
+            editorContainer.innerHTML = '';
+            siteSettings.services.forEach((svc, idx) => {
+                const row = document.createElement('div');
+                row.classList.add('service-editor-item');
+                row.dataset.serviceKey = svc.key;
+                // Icon input
+                const iconInput = document.createElement('input');
+                iconInput.type = 'text';
+                iconInput.maxLength = 2;
+                iconInput.value = svc.icon;
+                iconInput.title = 'Emoji или символ';
+                row.appendChild(iconInput);
+                // Name input
+                const nameInput = document.createElement('input');
+                nameInput.type = 'text';
+                nameInput.value = svc.name;
+                nameInput.title = 'Название услуги';
+                row.appendChild(nameInput);
+                // Delete button
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.textContent = 'Удалить';
+                delBtn.classList.add('delete-service-btn');
+                delBtn.addEventListener('click', () => {
+                    // Remove this service from settings and re-render
+                    siteSettings.services = siteSettings.services.filter(item => item.key !== svc.key);
+                    persistSiteSettings();
+                    applySiteSettings();
+                    renderEditSiteSection();
+                });
+                row.appendChild(delBtn);
+                editorContainer.appendChild(row);
+            });
+        }
+
+        /**
+         * Toggle between appointment list and site editing sections inside admin panel.
+         * @param {string} sectionKey 'appointments' or 'edit'
+         */
+        function switchAdminSection(sectionKey) {
+            const appointSec = document.getElementById('appointmentsSection');
+            const editSec = document.getElementById('editSiteSection');
+            const appointBtn = document.getElementById('viewAppointmentsBtn');
+            const editBtn = document.getElementById('editSiteBtn');
+            if (sectionKey === 'edit') {
+                appointSec.style.display = 'none';
+                editSec.style.display = 'block';
+                appointBtn.classList.remove('active');
+                editBtn.classList.add('active');
+                renderEditSiteSection();
+            } else {
+                appointSec.style.display = 'block';
+                editSec.style.display = 'none';
+                appointBtn.classList.add('active');
+                editBtn.classList.remove('active');
+            }
+        }
+
+        // Elements for time slot selection
+        const timeSlotGroup = document.getElementById('timeSlotGroup');
+        const timeSlotSelect = document.getElementById('timeSlot');
+        const noTimeMessage = document.getElementById('noTimeMessage');
+
+        // Keep track of currently selected date for dynamic time slot calculation
+        let selectedDate = null;
+
+        // Define available time slots (24‑hour format HH:MM)
+        const availableTimeSlots = ['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00'];
+
+        /**
+         * Estimate duration of appointment (in hours) based on message and selected service.
+         * Returns a minimum of 1 hour. Simple heuristics look for keywords.
+         * @param {string} description - user message/description
+         * @param {string} service - selected service key
+         * @returns {number} estimated hours
+         */
+        function estimateDuration(description, service) {
+            let duration = 1;
+            const desc = (description || '').toLowerCase();
+            // Base durations by service (hours)
+            switch (service) {
+                case 'diagnostics':
+                    duration = 1;
+                    break;
+                case 'starter-generator':
+                    duration = 2;
+                    break;
+                case 'wiring':
+                    duration = 2;
+                    break;
+                case 'alarm':
+                    duration = 3;
+                    break;
+                case 'audio':
+                    duration = 2;
+                    break;
+                case 'lighting':
+                    duration = 1;
+                    break;
+                case 'other':
+                    duration = 2;
+                    break;
+                default:
+                    duration = 1;
+            }
+            // Adjust based on keywords in description
+            // If description hints at complex installation or multiple devices, add extra time
+            if (desc.includes('стартер') || desc.includes('генератор')) duration = Math.max(duration, 2);
+            if (desc.includes('провод')) duration = Math.max(duration, 2);
+            if (desc.includes('сигнализац')) duration = Math.max(duration, 3);
+            if (desc.includes('аудиосистем') || desc.includes('аудио')) duration = Math.max(duration, 2);
+            if (desc.includes('установка') || desc.includes('монтаж')) duration = Math.max(duration, duration + 1);
+            if (desc.includes('освещ')) duration = Math.max(duration, 1);
+            if (desc.includes('дополнитель') || desc.includes('оборуд')) duration = Math.max(duration, duration + 1);
+            // Ensure a reasonable upper limit of 4 hours
+            duration = Math.min(duration, 4);
+            return duration;
+        }
+
+        function saveAppointments() {
+            localStorage.setItem(APP_STORAGE_KEY, JSON.stringify(appointments));
+        }
+
+        function loadAppointments() {
+            const saved = localStorage.getItem(APP_STORAGE_KEY);
+            if (saved) {
+                appointments = JSON.parse(saved);
+            }
+        }
+
+        function renderCalendar() {
+            currentMonthYearDisplay.textContent = `${monthNames[currentMonth]} ${currentYear}`;
+            calendarBody.innerHTML = '';
+            bookedTimesDisplay.innerHTML = ''; // Clear previous booked times
+
+            const firstDayOfMonth = new Date(currentYear, currentMonth, 1);
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            const startingDayOfWeek = firstDayOfMonth.getDay(); // 0 for Sunday, 1 for Monday, etc.
+
+            // Adjust for Sunday being the first day of the week in JS getDay()
+            const adjustedStartingDayOfWeek = startingDayOfWeek === 0 ? 6 : startingDayOfWeek - 1;
+
+            // Add empty cells for days before the 1st of the month
+            for (let i = 0; i < adjustedStartingDayOfWeek; i++) {
+                const emptyDiv = document.createElement('div');
+                emptyDiv.classList.add('calendar-day');
+                calendarBody.appendChild(emptyDiv);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayDiv = document.createElement('div');
+                dayDiv.classList.add('calendar-day');
+                dayDiv.textContent = day;
+
+                const currentDate = new Date(currentYear, currentMonth, day);
+                currentDate.setHours(0, 0, 0, 0); // Normalize to start of day for comparison
+
+                const isBooked = appointments.some(app => {
+                    const appDate = new Date(app.datetime);
+                    appDate.setHours(0, 0, 0, 0); // Normalize to start of day
+                    return appDate.getTime() === currentDate.getTime();
+                });
+
+                if (isBooked) {
+                    dayDiv.classList.add('booked');
+                    dayDiv.title = "Занято";
+                }
+
+                dayDiv.addEventListener('click', () => {
+                    // Highlight the clicked day as selected
+                    document.querySelectorAll('.calendar-day').forEach(d => d.classList.remove('selected'));
+                    dayDiv.classList.add('selected');
+
+                    // Remember selected date for dynamic duration calculations
+                    selectedDate = new Date(currentYear, currentMonth, day);
+                    selectedDate.setHours(0,0,0,0);
+
+                    // Always display booked times for the selected day
+                    displayBookedTimesForDay(currentDate);
+
+                    // Populate available time slots for this day
+                    populateTimeSlots(currentDate);
+
+                    // If there are available slots, set the date part (00:00) in the datetime input
+                    if (!timeSlotSelect.disabled) {
+                        const yearStr = currentYear;
+                        const monthStr = (currentMonth + 1).toString().padStart(2, '0');
+                        const dayStr = day.toString().padStart(2, '0');
+                        datetimeInput.value = `${yearStr}-${monthStr}-${dayStr}T00:00`;
+                        // Scroll to the form to show time selection
+                        appointmentForm.scrollIntoView({ behavior: 'smooth' });
+                    }
+                });
+
+                calendarBody.appendChild(dayDiv);
+            }
+        }
+
+        /**
+         * Populate the time slot select based on availability for a given date.
+         * Shows a dropdown with free time slots or a message if none are available.
+         * @param {Date} date - The selected date (normalized to start of day)
+         */
+        function populateTimeSlots(date) {
+            // Determine which times are already booked for the selected date
+            const dateStr = date.toISOString().split('T')[0];
+            const bookedTimes = appointments
+                .filter(app => app.datetime.startsWith(dateStr))
+                .map(app => {
+                    const appTime = new Date(app.datetime);
+                    return appTime.toTimeString().slice(0,5);
+                });
+
+            // Reset and repopulate the select
+            timeSlotSelect.innerHTML = '<option value="">-- Выберите время --</option>';
+            let hasAvailable = false;
+            // Determine required duration in time slots (hours) plus buffer (extra slot)
+            const desc = document.getElementById('message').value.trim();
+            const serviceVal = serviceSelect.value;
+            const durationSlots = estimateDuration(desc, serviceVal);
+            const totalSlotsRequired = durationSlots + 1; // add one slot as buffer
+
+            availableTimeSlots.forEach((t, index) => {
+                const option = document.createElement('option');
+                option.value = t;
+                option.textContent = t;
+                // If this time is already booked, disable
+                if (bookedTimes.includes(t)) {
+                    option.disabled = true;
+                    option.textContent = `${t} (занято)`;
+                } else {
+                    // Check if there are enough contiguous free slots for the estimated duration
+                    let enoughSpace = true;
+                    for (let k = 0; k < totalSlotsRequired; k++) {
+                        const slotIndex = index + k;
+                        const nextSlot = availableTimeSlots[slotIndex];
+                        if (!nextSlot || bookedTimes.includes(nextSlot)) {
+                            enoughSpace = false;
+                            break;
+                        }
+                    }
+                    if (!enoughSpace) {
+                        option.disabled = true;
+                        option.textContent = `${t} (недоступно)`;
+                    } else {
+                        hasAvailable = true;
+                    }
+                }
+                timeSlotSelect.appendChild(option);
+            });
+
+            if (hasAvailable) {
+                // Show select and enable
+                timeSlotGroup.style.display = 'flex';
+                timeSlotSelect.disabled = false;
+                noTimeMessage.style.display = 'none';
+            } else {
+                // No available slots: disable and show message
+                timeSlotGroup.style.display = 'flex';
+                timeSlotSelect.disabled = true;
+                noTimeMessage.style.display = 'block';
+            }
+        }
+
+        // Update datetime input when time is selected
+        timeSlotSelect.addEventListener('change', function() {
+            const selectedTime = this.value;
+            // Only update if a time was chosen
+            if (selectedTime) {
+                const datePart = datetimeInput.value.split('T')[0];
+                datetimeInput.value = `${datePart}T${selectedTime}`;
+            }
+        });
+
+        // Recalculate available time slots when message or service changes
+        document.getElementById('message').addEventListener('input', function() {
+            if (selectedDate) {
+                populateTimeSlots(selectedDate);
+            }
+        });
+        serviceSelect.addEventListener('change', function() {
+            if (selectedDate) {
+                populateTimeSlots(selectedDate);
+            }
+        });
+
+        function displayBookedTimesForDay(date) {
+            bookedTimesDisplay.innerHTML = ''; // Clear previous
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            // Highlight today's date in the calendar
+            document.querySelectorAll('.calendar-day').forEach(d => {
+                const dayNum = parseInt(d.textContent);
+                if (dayNum && !isNaN(dayNum)) {
+                    const dayDate = new Date(currentYear, currentMonth, dayNum);
+                    dayDate.setHours(0, 0, 0, 0);
+                    if (dayDate.getTime() === date.getTime()) {
+                        d.classList.add('selected');
+                    } else {
+                        d.classList.remove('selected');
+                    }
+                }
+            });
+
+            const relevantAppointments = appointments.filter(app => {
+                const appDate = new Date(app.datetime);
+                appDate.setHours(0, 0, 0, 0);
+                return appDate.getTime() === date.getTime();
+            });
+
+            if (relevantAppointments.length > 0) {
+                const sortedAppointments = relevantAppointments.sort((a, b) => new Date(a.datetime) - new Date(b.datetime));
+                let timesHtml = `<strong>Забронированное время:</strong> `;
+                timesHtml += sortedAppointments.map(app => {
+                    const appTime = new Date(app.datetime).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                    return appTime;
+                }).join(', ');
+                bookedTimesDisplay.innerHTML = timesHtml;
+            } else {
+                bookedTimesDisplay.innerHTML = '<p class="availability-message">На эту дату нет бронирований.</p>';
+            }
+        }
+
+        prevMonthButton.addEventListener('click', () => {
+            currentMonth--;
+            if (currentMonth < 0) {
+                currentMonth = 11;
+                currentYear--;
+            }
+            renderCalendar();
+        });
+
+        nextMonthButton.addEventListener('click', () => {
+            currentMonth++;
+            if (currentMonth > 11) {
+                currentMonth = 0;
+                currentYear++;
+            }
+            renderCalendar();
+        });
+
+        // --- Service Item Click to Pre-fill Form ---
+        serviceItems.forEach(item => {
+            item.addEventListener('click', () => {
+                const service = item.getAttribute('data-service');
+                if (service) {
+                    serviceSelect.value = service;
+                }
+                // Scroll to the form
+                appointmentForm.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        // --- Form Submission ---
+        appointmentForm.addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const name = document.getElementById('name').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const service = document.getElementById('service').value;
+            const datetimeInputVal = datetimeInput.value;
+            const message = document.getElementById('message').value.trim();
+
+            // Validate required fields
+            if (!name || !phone || !service || !datetimeInputVal) {
+                formMessage.textContent = "Пожалуйста, заполните все обязательные поля.";
+                formMessage.style.color = "red";
+                return;
+            }
+            // Ensure a time slot has been selected if the group is visible and not disabled
+            if (timeSlotGroup.style.display !== 'none' && !timeSlotSelect.disabled) {
+                if (!timeSlotSelect.value) {
+                    formMessage.textContent = "Пожалуйста, выберите время.";
+                    formMessage.style.color = "red";
+                    return;
+                }
+            }
+
+            const selectedDateTime = new Date(datetimeInputVal);
+            const now = new Date();
+            now.setHours(0, 0, 0, 0); // Normalize current time for comparison
+
+            // Check if the selected date/time is in the past
+            if (selectedDateTime < new Date()) { // Compare with actual current time for time selection
+                formMessage.textContent = "Выбранная дата и время находятся в прошлом.";
+                formMessage.style.color = "red";
+                return;
+            }
+
+            // Check if the selected date is already booked at that specific time
+            const isAlreadyBooked = appointments.some(app => {
+                const appDate = new Date(app.datetime);
+                return appDate.getTime() === selectedDateTime.getTime();
+            });
+
+            if (isAlreadyBooked) {
+                formMessage.textContent = "Это время уже занято. Пожалуйста, выберите другое.";
+                formMessage.style.color = "red";
+                return;
+            }
+
+            const newAppointment = {
+                id: Date.now(), // Simple unique ID
+                name: name,
+                phone: phone,
+                service: service,
+                datetime: selectedDateTime.toISOString(),
+                message: message
+            };
+
+            appointments.push(newAppointment);
+            saveAppointments();
+            renderCalendar(); // Re-render calendar to show the new booking
+            displayBookedTimesForDay(selectedDateTime); // Update booked times display
+
+            formMessage.textContent = "Ваша запись успешно отправлена! Мы свяжемся с вами.";
+            formMessage.style.color = "green";
+
+            // Clear form after successful submission
+            appointmentForm.reset();
+            // Reset time slot UI and selected date
+            timeSlotGroup.style.display = 'none';
+            timeSlotSelect.disabled = true;
+            timeSlotSelect.innerHTML = '<option value="">-- Выберите время --</option>';
+            noTimeMessage.style.display = 'none';
+            selectedDate = null;
+            // Reset selected day in calendar
+            document.querySelectorAll('.calendar-day').forEach(d => d.classList.remove('selected'));
+        });
+
+        // Initial load
+        window.addEventListener('load', () => {
+            // Load site settings before rendering services
+            loadSiteSettings();
+            loadAppointments();
+            renderCalendar();
+            // Highlight today's date on initial load if it's within the current month view
+            const today = new Date();
+            if (today.getMonth() === currentMonth && today.getFullYear() === currentYear) {
+                const todayDiv = Array.from(calendarBody.children).find(dayDiv => {
+                    return dayDiv.textContent == today.getDate() && !dayDiv.classList.contains('booked');
+                });
+                if (todayDiv) {
+                    todayDiv.classList.add('selected');
+                }
+            }
+            // Render admin panel (hidden by default)
+            renderAdminPanel();
+            // Default to appointments section when admin panel opens
+        });
+
+        // --- Admin Panel Logic ---
+        const adminPanel = document.getElementById('adminPanel');
+        const adminToggleBtn = document.getElementById('adminToggleBtn');
+
+        /**
+         * Translate service keys to display names for admin panel list
+         * @param {string} serviceKey
+         */
+        function translateService(serviceKey) {
+            // First try to find user-defined service name in current settings
+            if (siteSettings && siteSettings.services) {
+                const found = siteSettings.services.find(svc => svc.key === serviceKey);
+                if (found) return found.name;
+            }
+            // Fallback to legacy mapping or key itself
+            const map = {
+                'diagnostics': 'Диагностика электроники',
+                'starter-generator': 'Ремонт стартеров и генераторов',
+                'wiring': 'Ремонт проводки',
+                'lighting': 'Ремонт освещения',
+                'alarm': 'Установка сигнализации',
+                'audio': 'Установка аудиосистем',
+                'other': 'Другое'
+            };
+            return map[serviceKey] || serviceKey;
+        }
+
+        /**
+         * Render the admin panel table with all appointments
+         */
+        function renderAdminPanel() {
+            const listDiv = document.getElementById('appointmentsList');
+            listDiv.innerHTML = '';
+            if (!appointments || appointments.length === 0) {
+                listDiv.innerHTML = '<p>Заявок нет.</p>';
+                return;
+            }
+            const table = document.createElement('table');
+            const thead = document.createElement('thead');
+            thead.innerHTML = '<tr><th>Имя</th><th>Телефон</th><th>Услуга</th><th>Дата/Время</th><th>Пожелания</th><th>Действие</th></tr>';
+            table.appendChild(thead);
+            const tbody = document.createElement('tbody');
+            appointments.forEach(app => {
+                const tr = document.createElement('tr');
+                const nameTd = document.createElement('td');
+                nameTd.textContent = app.name;
+                const phoneTd = document.createElement('td');
+                phoneTd.textContent = app.phone;
+                const serviceTd = document.createElement('td');
+                serviceTd.textContent = translateService(app.service);
+                const dateTd = document.createElement('td');
+                const dateObj = new Date(app.datetime);
+                dateTd.textContent = dateObj.toLocaleString('ru-RU', { day: '2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+                const msgTd = document.createElement('td');
+                msgTd.textContent = app.message || '';
+                const actionTd = document.createElement('td');
+                const delBtn = document.createElement('button');
+                delBtn.textContent = 'Удалить';
+                delBtn.classList.add('delete-btn');
+                delBtn.addEventListener('click', () => {
+                    deleteAppointment(app.id);
+                });
+                actionTd.appendChild(delBtn);
+                tr.appendChild(nameTd);
+                tr.appendChild(phoneTd);
+                tr.appendChild(serviceTd);
+                tr.appendChild(dateTd);
+                tr.appendChild(msgTd);
+                tr.appendChild(actionTd);
+                tbody.appendChild(tr);
+            });
+            table.appendChild(tbody);
+            listDiv.appendChild(table);
+        }
+
+        /**
+         * Delete appointment by ID and refresh state
+         * @param {number} id
+         */
+        function deleteAppointment(id) {
+            appointments = appointments.filter(app => app.id !== id);
+            saveAppointments();
+            // Re-render calendar and admin panel
+            renderCalendar();
+            renderAdminPanel();
+            // If the deleted appointment was on selected date, refresh booked times display
+            if (selectedDate) {
+                displayBookedTimesForDay(selectedDate);
+            }
+        }
+
+        // Toggle admin panel visibility
+        adminToggleBtn.addEventListener('click', function() {
+            if (adminPanel.classList.contains('visible')) {
+                adminPanel.classList.remove('visible');
+            } else {
+                adminPanel.classList.add('visible');
+                renderAdminPanel();
+                // Show appointments section by default
+                switchAdminSection('appointments');
+            }
+        });
+
+        // --- Admin Panel Navigation and Editing ---
+        document.getElementById('viewAppointmentsBtn').addEventListener('click', function() {
+            switchAdminSection('appointments');
+        });
+        document.getElementById('editSiteBtn').addEventListener('click', function() {
+            switchAdminSection('edit');
+        });
+        // Add new service to settings
+        document.getElementById('addServiceBtn').addEventListener('click', function() {
+            const newKey = 'service-' + Date.now();
+            siteSettings.services.push({ key: newKey, name: 'Новая услуга', icon: '🛠️' });
+            persistSiteSettings();
+            applySiteSettings();
+            renderEditSiteSection();
+        });
+        // Save site settings from the edit form
+        document.getElementById('siteSettingsForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            // Update basic fields
+            siteSettings.title = document.getElementById('editTitle').value.trim() || defaultSettings.title;
+            siteSettings.tagline = document.getElementById('editTagline').value.trim() || defaultSettings.tagline;
+            siteSettings.whatsapp = document.getElementById('editWhatsApp').value.trim() || defaultSettings.whatsapp;
+            siteSettings.telegram = document.getElementById('editTelegram').value.trim() || defaultSettings.telegram;
+            // Update service items
+            const editorRows = document.querySelectorAll('#servicesEditor .service-editor-item');
+            editorRows.forEach(row => {
+                const key = row.dataset.serviceKey;
+                const inputs = row.querySelectorAll('input');
+                const svc = siteSettings.services.find(item => item.key === key);
+                if (svc) {
+                    svc.icon = inputs[0].value || svc.icon;
+                    svc.name = inputs[1].value || svc.name;
+                }
+            });
+            persistSiteSettings();
+            applySiteSettings();
+            // After saving, switch back to appointments section
+            switchAdminSection('appointments');
+        });
+    </script>
+</body>
+</html>
